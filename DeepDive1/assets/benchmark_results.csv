@@ -1,0 +1,81 @@
+size,pattern,algorithm,median_ms
+1000,Random,Introsort,0.282
+1000,Random,Quick sort,0.125
+1000,Random,Heap sort,0.674
+1000,Random,Merge sort,0.721
+1000,Sorted,Introsort,0.894
+1000,Sorted,Quick sort,0.020
+1000,Sorted,Heap sort,0.283
+1000,Sorted,Merge sort,0.524
+1000,Reverse sorted,Introsort,0.340
+1000,Reverse sorted,Quick sort,0.028
+1000,Reverse sorted,Heap sort,0.405
+1000,Reverse sorted,Merge sort,0.511
+1000,Duplicate-heavy,Introsort,0.103
+1000,Duplicate-heavy,Quick sort,0.057
+1000,Duplicate-heavy,Heap sort,0.439
+1000,Duplicate-heavy,Merge sort,0.665
+10000,Random,Introsort,3.803
+10000,Random,Quick sort,1.580
+10000,Random,Heap sort,4.135
+10000,Random,Merge sort,10.391
+10000,Sorted,Introsort,3.659
+10000,Sorted,Quick sort,0.182
+10000,Sorted,Heap sort,1.862
+10000,Sorted,Merge sort,6.490
+10000,Reverse sorted,Introsort,4.152
+10000,Reverse sorted,Quick sort,0.226
+10000,Reverse sorted,Heap sort,1.952
+10000,Reverse sorted,Merge sort,6.383
+10000,Duplicate-heavy,Introsort,0.410
+10000,Duplicate-heavy,Quick sort,1.138
+10000,Duplicate-heavy,Heap sort,1.700
+10000,Duplicate-heavy,Merge sort,8.341
+50000,Random,Introsort,12.870
+50000,Random,Quick sort,9.974
+50000,Random,Heap sort,27.097
+50000,Random,Merge sort,44.251
+50000,Sorted,Introsort,23.344
+50000,Sorted,Quick sort,1.361
+50000,Sorted,Heap sort,13.076
+50000,Sorted,Merge sort,7.036
+50000,Reverse sorted,Introsort,21.912
+50000,Reverse sorted,Quick sort,1.752
+50000,Reverse sorted,Heap sort,13.795
+50000,Reverse sorted,Merge sort,6.229
+50000,Duplicate-heavy,Introsort,1.994
+50000,Duplicate-heavy,Quick sort,4.179
+50000,Duplicate-heavy,Heap sort,9.128
+50000,Duplicate-heavy,Merge sort,10.537
+100000,Random,Introsort,31.444
+100000,Random,Quick sort,22.964
+100000,Random,Heap sort,66.405
+100000,Random,Merge sort,38.621
+100000,Sorted,Introsort,49.452
+100000,Sorted,Quick sort,2.847
+100000,Sorted,Heap sort,30.627
+100000,Sorted,Merge sort,18.427
+100000,Reverse sorted,Introsort,49.010
+100000,Reverse sorted,Quick sort,3.225
+100000,Reverse sorted,Heap sort,29.233
+100000,Reverse sorted,Merge sort,14.741
+100000,Duplicate-heavy,Introsort,4.551
+100000,Duplicate-heavy,Quick sort,9.681
+100000,Duplicate-heavy,Heap sort,20.297
+100000,Duplicate-heavy,Merge sort,24.418
+500000,Random,Introsort,190.206
+500000,Random,Quick sort,133.744
+500000,Random,Heap sort,575.126
+500000,Random,Merge sort,237.871
+500000,Sorted,Introsort,406.165
+500000,Sorted,Quick sort,27.009
+500000,Sorted,Heap sort,237.482
+500000,Sorted,Merge sort,121.807
+500000,Reverse sorted,Introsort,459.161
+500000,Reverse sorted,Quick sort,33.718
+500000,Reverse sorted,Heap sort,333.022
+500000,Reverse sorted,Merge sort,126.964
+500000,Duplicate-heavy,Introsort,34.436
+500000,Duplicate-heavy,Quick sort,100.743
+500000,Duplicate-heavy,Heap sort,188.453
+500000,Duplicate-heavy,Merge sort,188.537

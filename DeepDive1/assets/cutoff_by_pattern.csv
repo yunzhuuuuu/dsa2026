@@ -1,0 +1,5 @@
+pattern,Cutoff 8,Cutoff 16,Cutoff 32,Cutoff 64
+Random,57.526,56.030,55.053,52.939
+Sorted,125.585,144.984,141.944,141.332
+Reverse sorted,158.356,151.445,164.654,148.445
+Duplicate-heavy,10.430,9.886,9.878,9.674

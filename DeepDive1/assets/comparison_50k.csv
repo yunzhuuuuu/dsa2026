@@ -1,0 +1,5 @@
+pattern,Introsort,Quick sort,Heap sort,Merge sort
+Random,12.870,9.974,27.097,44.251
+Sorted,23.344,1.361,13.076,7.036
+Reverse sorted,21.912,1.752,13.795,6.229
+Duplicate-heavy,1.994,4.179,9.128,10.537

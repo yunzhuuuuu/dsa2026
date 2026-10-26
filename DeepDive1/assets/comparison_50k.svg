@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="620" viewBox="0 0 1050 620">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="92" y="42" text-anchor="start" fill="#263245" font-size="24" font-weight="bold">Sorting algorithms at 50,000 elements</text>
+<text x="92" y="68" text-anchor="start" fill="#586579" font-size="14" font-weight="normal">Median of seven runs for each input pattern</text>
+<rect x="92" y="88" width="15" height="15" rx="3" fill="#2563eb"/>
+<text x="114" y="101" text-anchor="start" fill="#263245" font-size="14" font-weight="normal">Introsort</text>
+<rect x="312" y="88" width="15" height="15" rx="3" fill="#e07628"/>
+<text x="334" y="101" text-anchor="start" fill="#263245" font-size="14" font-weight="normal">Quick sort</text>
+<rect x="532" y="88" width="15" height="15" rx="3" fill="#169c77"/>
+<text x="554" y="101" text-anchor="start" fill="#263245" font-size="14" font-weight="normal">Heap sort</text>
+<rect x="752" y="88" width="15" height="15" rx="3" fill="#b04ac9"/>
+<text x="774" y="101" text-anchor="start" fill="#263245" font-size="14" font-weight="normal">Merge sort</text>
+<line x1="92" y1="515.0" x2="1015" y2="515.0" stroke="#e1e7ef"/>
+<text x="80" y="520.0" text-anchor="end" fill="#586579" font-size="13" font-weight="normal">0</text>
+<line x1="92" y1="125.0" x2="1015" y2="125.0" stroke="#e1e7ef"/>
+<text x="80" y="130.0" text-anchor="end" fill="#586579" font-size="13" font-weight="normal">50</text>
+<line x1="92" y1="125" x2="92" y2="515" stroke="#8090a3"/>
+<line x1="92" y1="515" x2="1015" y2="515" stroke="#8090a3"/>
+<text transform="translate(26 320.0) rotate(-90)" text-anchor="middle" fill="#263245" font-size="15">Median time (ms)</text>
+<rect x="125.6" y="414.6" width="37.8" height="100.4" fill="#2563eb"/>
+<rect x="167.5" y="437.2" width="37.8" height="77.8" fill="#e07628"/>
+<rect x="209.5" y="303.6" width="37.8" height="211.4" fill="#169c77"/>
+<rect x="251.4" y="169.8" width="37.8" height="345.2" fill="#b04ac9"/>
+<text x="207.375" y="543" text-anchor="middle" fill="#263245" font-size="14" font-weight="normal">Random</text>
+<rect x="356.3" y="332.9" width="37.8" height="182.1" fill="#2563eb"/>
+<rect x="398.3" y="504.4" width="37.8" height="10.6" fill="#e07628"/>
+<rect x="440.2" y="413.0" width="37.8" height="102.0" fill="#169c77"/>
+<rect x="482.2" y="460.1" width="37.8" height="54.9" fill="#b04ac9"/>
+<text x="438.125" y="543" text-anchor="middle" fill="#263245" font-size="14" font-weight="normal">Sorted</text>
+<rect x="587.1" y="344.1" width="37.8" height="170.9" fill="#2563eb"/>
+<rect x="629.0" y="501.3" width="37.8" height="13.7" fill="#e07628"/>
+<rect x="671.0" y="407.4" width="37.8" height="107.6" fill="#169c77"/>
+<rect x="712.9" y="466.4" width="37.8" height="48.6" fill="#b04ac9"/>
+<text x="668.875" y="543" text-anchor="middle" fill="#263245" font-size="14" font-weight="normal">Reverse sorted</text>
+<rect x="817.8" y="499.4" width="37.8" height="15.6" fill="#2563eb"/>
+<rect x="859.8" y="482.4" width="37.8" height="32.6" fill="#e07628"/>
+<rect x="901.7" y="443.8" width="37.8" height="71.2" fill="#169c77"/>
+<rect x="943.7" y="432.8" width="37.8" height="82.2" fill="#b04ac9"/>
+<text x="899.625" y="543" text-anchor="middle" fill="#263245" font-size="14" font-weight="normal">Duplicate-heavy</text>
+<text x="553.5" y="592" text-anchor="middle" fill="#263245" font-size="15" font-weight="normal">Input pattern</text>
+</svg>

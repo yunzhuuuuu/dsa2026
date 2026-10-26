@@ -1,0 +1,65 @@
+size,pattern,cutoff,median_ms
+1000,Random,8,0.275
+1000,Random,16,0.248
+1000,Random,32,0.242
+1000,Random,64,0.217
+1000,Sorted,8,0.482
+1000,Sorted,16,0.524
+1000,Sorted,32,0.480
+1000,Sorted,64,0.464
+1000,Reverse sorted,8,0.337
+1000,Reverse sorted,16,0.327
+1000,Reverse sorted,32,0.363
+1000,Reverse sorted,64,0.286
+1000,Duplicate-heavy,8,0.073
+1000,Duplicate-heavy,16,0.071
+1000,Duplicate-heavy,32,0.070
+1000,Duplicate-heavy,64,0.069
+10000,Random,8,2.115
+10000,Random,16,2.180
+10000,Random,32,1.951
+10000,Random,64,2.073
+10000,Sorted,8,3.771
+10000,Sorted,16,3.345
+10000,Sorted,32,3.342
+10000,Sorted,64,4.546
+10000,Reverse sorted,8,2.906
+10000,Reverse sorted,16,3.513
+10000,Reverse sorted,32,2.880
+10000,Reverse sorted,64,3.621
+10000,Duplicate-heavy,8,0.351
+10000,Duplicate-heavy,16,0.476
+10000,Duplicate-heavy,32,0.368
+10000,Duplicate-heavy,64,0.340
+100000,Random,8,30.887
+100000,Random,16,36.260
+100000,Random,32,31.961
+100000,Random,64,32.257
+100000,Sorted,8,50.971
+100000,Sorted,16,53.635
+100000,Sorted,32,52.462
+100000,Sorted,64,54.653
+100000,Reverse sorted,8,51.154
+100000,Reverse sorted,16,48.770
+100000,Reverse sorted,32,49.050
+100000,Reverse sorted,64,49.478
+100000,Duplicate-heavy,8,4.457
+100000,Duplicate-heavy,16,3.761
+100000,Duplicate-heavy,32,4.794
+100000,Duplicate-heavy,64,4.256
+500000,Random,8,196.829
+500000,Random,16,185.432
+500000,Random,32,186.059
+500000,Random,64,177.208
+500000,Sorted,8,447.118
+500000,Sorted,16,522.431
+500000,Sorted,32,511.492
+500000,Sorted,64,505.666
+500000,Reverse sorted,8,579.026
+500000,Reverse sorted,16,553.171
+500000,Reverse sorted,32,606.323
+500000,Reverse sorted,64,540.395
+500000,Duplicate-heavy,8,36.840
+500000,Duplicate-heavy,16,35.238
+500000,Duplicate-heavy,32,34.282
+500000,Duplicate-heavy,64,34.031

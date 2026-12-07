@@ -2,12 +2,29 @@ package org.example
 
 data class Point(val x: Int, val y: Int)
 
+data class Footprint(val width: Int = 1, val height: Int = 1) {
+    init { require(width > 0 && height > 0) { "Object dimensions must be positive" } }
+    override fun toString(): String = "${width}x${height}"
+}
+
 class GridMap private constructor(private val rows: List<String>) {
     val height: Int = rows.size
     val width: Int = rows.first().length
 
     fun isWalkable(point: Point): Boolean =
         point.x in 0 until width && point.y in 0 until height && rows[point.y][point.x] == '.'
+
+    // The point is the fixed-orientation object's upper-left cell.
+    fun fits(point: Point, footprint: Footprint): Boolean {
+        if (point.x !in 0 until width || point.y !in 0 until height) return false
+        if (footprint.width > width - point.x || footprint.height > height - point.y) return false
+        for (y in point.y until point.y + footprint.height) {
+            for (x in point.x until point.x + footprint.width) {
+                if (rows[y][x] != '.') return false
+            }
+        }
+        return true
+    }
 
     fun walkableCount(): Int = rows.sumOf { row -> row.count { it == '.' } }
 
@@ -16,10 +33,12 @@ class GridMap private constructor(private val rows: List<String>) {
         Point(point.x, point.y + 1), Point(point.x - 1, point.y)
     ).filter(::isWalkable)
 
-    fun asText(
-        path: List<Point> = emptyList(), start: Point? = null, goal: Point? = null,
-        stops: List<Point> = emptyList()
-    ): String {
+    fun neighbors(point: Point, footprint: Footprint): List<Point> = listOf(
+        Point(point.x, point.y - 1), Point(point.x + 1, point.y),
+        Point(point.x, point.y + 1), Point(point.x - 1, point.y)
+    ).filter { fits(it, footprint) }
+
+    fun asText(path: List<Point> = emptyList(), start: Point? = null, goal: Point? = null): String {
         val route = path.toHashSet()
         return (0 until height).joinToString("\n") { y ->
             (0 until width).joinToString("") { x ->
@@ -27,7 +46,6 @@ class GridMap private constructor(private val rows: List<String>) {
                 when {
                     point == start -> "S"
                     point == goal -> "G"
-                    point in stops -> (stops.indexOf(point) + 1).toString()
                     point in route -> "*"
                     else -> rows[y][x].toString()
                 }
@@ -64,29 +82,6 @@ class GridMap private constructor(private val rows: List<String>) {
                     }
                 }.joinToString("")
             })
-        }
-
-        fun warehouseSketch(): GridMap {
-            val cells = Array(22) { CharArray(36) { '.' } }
-            for (y in cells.indices) for (x in cells[y].indices) {
-                if (x == 0 || y == 0 || x == 35 || y == 21) cells[y][x] = '#'
-            }
-            fun shelf(left: Int, top: Int, right: Int, bottom: Int) {
-                for (y in top..bottom) for (x in left..right) cells[y][x] = '#'
-            }
-            // An offset arrangement of shelves, a divider with two doors, and a packing area.
-            shelf(3, 3, 7, 6)
-            shelf(10, 2, 13, 7)
-            shelf(4, 10, 6, 15)
-            shelf(9, 12, 13, 17)
-            shelf(21, 2, 28, 4)
-            shelf(24, 7, 26, 13)
-            shelf(30, 7, 32, 11)
-            shelf(20, 15, 23, 18)
-            shelf(28, 16, 33, 19)
-            for (y in 1..20) if (y != 5 && y != 16) cells[y][17] = '#'
-            for (x in 18..34) if (x != 21 && x != 29 && x != 34) cells[9][x] = '#'
-            return fromRows(cells.map { String(it) })
         }
     }
 }

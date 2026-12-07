@@ -1,0 +1,4 @@
+# Edit the start and goal coordinates below.
+# kind,x,y (x = column from left, y = row from top)
+start,20,25
+goal,225,220

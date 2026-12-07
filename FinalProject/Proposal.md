@@ -1,12 +1,12 @@
-# Final Project Proposal: A* Route Finding in Warehouse and Boston Maps
+# Final Project Proposal: A* Route Finding on Boston Maps
 
 ## Project Description
 
-For my final project, I will compare **A*** and **Dijkstra's algorithm** in two settings: a configurable warehouse simulation and city grids from the [MovingAI real-world street-map benchmark](https://www.movingai.com/benchmarks/grids.html). In the warehouse, I will generate shelves, aisles, and open floor as a grid, then let a user place a robot's start and destination. This gives me controlled layouts where I know exactly how obstacles were placed. The MovingAI maps were discretized from building and road maps. Each [`.map` file](https://movingai.com/benchmarks/formats.html) already identifies passable cells (`.`) and blocked cells (`@`). I will use `Boston_0_256`, `Boston_1_256`, and `Boston_2_256`, then `Boston_0_512` to study a larger grid. The maps are listed on the [street-map page](https://www.movingai.com/benchmarks/street/index.html).
+For my final project, I will compare **A*** and **Dijkstra's algorithm** on city grids from the [MovingAI real-world street-map benchmark](https://www.movingai.com/benchmarks/grids.html). These maps were already discretized from building and road maps. Each [`.map` file](https://movingai.com/benchmarks/formats.html) marks passable and blocked cells. I will begin with `Boston_0_256`, then use `Boston_1_256` and `Boston_2_256` to test other layouts. A user will choose a passable start and goal, then see the cells each algorithm explores and the route it finds.
 
-My program will let a user choose a warehouse layout or load a Boston map, select passable start and goal cells, and see each algorithm's explored cells and final route. The warehouse view will allow changing shelf positions; the Boston maps will remain fixed so comparisons are repeatable. I will initially allow movement up, down, left, and right at a cost of one per step. A* will use Manhattan distance to estimate the remaining cost; Dijkstra's algorithm will provide the shortest-path baseline. I will run both algorithms on the same fixed start/goal pairs across the warehouse and Boston layouts and compare route length, number of cells explored, and runtime. I want to learn whether the heuristic helps differently on regular aisles and irregular city grids.
+I will initially allow four-direction movement at a cost of one per step. Dijkstra's algorithm will be the shortest-path baseline. For A*, I will implement both **Manhattan distance** and **Euclidean distance** as heuristics, then compare their route lengths, explored-cell counts, and runtimes on the same queries. Both heuristics are lower bounds under this movement rule, but they give different estimates. One target result is to explain how the heuristic choice changes the amount of search while preserving the shortest route.
 
-The warehouse is a **synthetic simulation**, while the Boston grids are derived from real map data; neither is a walking or driving directions app. The Boston grids do not encode traffic laws, sidewalk access, or real-world travel time. MovingAI's published scenario distances assume diagonal movement, so my four-direction results will be checked against my Dijkstra implementation rather than those published distances. As a stretch goal, I would also apply the algorithms to a **non-grid street-network graph** from OpenStreetMap, where intersections and paths are represented directly as vertices and weighted edges.
+I will also add a **fixed-size moving object** instead of assuming that every traveler occupies one cell. For example, a 3-by-2 object can enter a position only if all six cells in its footprint are passable. It cannot squeeze through a narrower opening even when a single-cell route exists. I will start with a fixed orientation and compare several sizes, such as 1-by-1, 3-by-2, and 6-by-4. I want to measure when increasing size changes the route or makes the goal unreachable. These are grid-based experiments, not real walking or driving directions: the maps do not encode traffic laws, sidewalk access, or travel time. MovingAI's published scenario distances assume diagonal movement, so I will check my four-direction results against my Dijkstra implementation instead.
 
 ## Team
 
@@ -14,46 +14,47 @@ I plan to work individually.
 
 ## Learning Goals
 
-- Understand how Dijkstra's algorithm and A* use a priority queue, and why A* can explore fewer cells while still finding a shortest route.
-- Understand admissible heuristics and why Manhattan distance fits four-direction, unit-cost movement.
-- Learn to parse a real benchmark map, generate a controlled warehouse layout, and design fair comparisons across both settings and multiple map sizes.
-- Explain what the visualization and measurements show, including the limits of treating a city map as a simple grid.
-- As a stretch goal, learn how the same algorithms apply to a weighted graph whose vertices and edges come from a real street network.
+- Understand Dijkstra's algorithm and A* well enough to explain their priority-queue behavior and why an admissible heuristic preserves shortest paths.
+- Compare Manhattan and Euclidean heuristics on the same four-direction maps, and explain differences in search effort.
+- Model a moving object's full rectangular footprint and check every covered cell before a move.
+- Parse real benchmark maps, test correctness and unreachable cases, and design repeatable comparisons across map layouts and object sizes.
+- Explain what the visualization and measurements show, including the limits of representing a city as a grid.
 
 ## Deliverables and Quality Levels
 
 | Deliverable | A-quality | B-quality | C-quality |
 |---|---|---|---|
-| **Kotlin map loader, algorithms, and tests** | Generates warehouse layouts and loads the selected Boston maps; Dijkstra and A* return equal shortest-path lengths on the same reachable queries; tests cover blocked endpoints, start equals goal, unreachable goals, and map parsing. | Supports a warehouse layout and at least one Boston map; both algorithms work on typical reachable queries with basic tests. | Loads or creates one map and runs a partially working pathfinder on prepared queries. |
-| **Interactive visualization** | A user can choose a warehouse or Boston map, edit warehouse shelves, click passable start and goal cells, run either algorithm, and see explored cells and the final route with a clear legend and result counts. | A user can choose prepared layouts and start/goal pairs and see each route. | A static or text-based view shows a route on one layout. |
-| **Experiments and explanation** | Repeatable comparisons use multiple fixed queries on warehouse layouts, all three 256-by-256 Boston maps, and one 512-by-512 map; a chart or table reports route length, explored cells, and runtime; the write-up discusses patterns and limitations. | Comparisons cover a warehouse and at least one Boston map and report route length and explored cells, with a brief explanation. | A small comparison on one layout and a basic algorithm description. |
-| **Final submission and presentation** | A README explains setup, map sources and attribution, how to run the demo, and how A* works; the roughly five-minute presentation demonstrates a route and one key finding. | The README gives basic setup instructions and the presentation summarizes the implementation and results. | A brief project summary identifies the code and the presentation describes what was attempted. |
+| **Kotlin map loader, algorithms, and tests** | Loads the selected Boston maps; Dijkstra and A* with both heuristics agree on shortest-path length; supports multiple rectangular object sizes and tests blocked endpoints, tight passages, unreachable goals, and map parsing. | Loads at least one Boston map; both algorithms and heuristics work for typical single-cell routes; includes a basic footprint check and tests. | Loads one map and runs a partially working pathfinder on prepared queries. |
+| **Visualization** | A user can choose a Boston map, start, goal, object size, and search method, then see explored cells, the route, and a clear indication when the object cannot fit. | A user can run prepared routes for several methods or sizes and see the resulting paths. | A static or text-based view shows a route on one map. |
+| **Experiments and explanation** | Repeatable queries cover all three 256-by-256 Boston maps, both A* heuristics, Dijkstra, and several object sizes; a chart or table reports path length, explored cells, runtime, and unreachable cases; the write-up explains the patterns and limitations. | Comparisons cover at least one Boston map, both heuristics, and two object sizes, with a brief explanation. | A small comparison on one map and a basic algorithm description. |
+| **Final submission and presentation** | A README explains setup, map source and attribution, how to run the demo, and the main algorithm and footprint ideas; the roughly five-minute presentation demonstrates one route and one key finding. | The README gives basic setup instructions and the presentation summarizes the implementation and results. | A brief project summary identifies the code and describes what was attempted. |
 
 ## Project Schedule
 
 The implementation, visualization, experiments, and write-up should take about **30 hours total**, excluding topic selection and proposal writing.
 
-| Date | Non-stretch goals |
+| Date | Goal |
 |---|---|
-| **November 19 check-in** | Parse and display `Boston_0_256`; sketch a warehouse grid; have Dijkstra working and tested on small hand-made grids; outline the A* priority-queue and heuristic logic. |
-| **December 7 check-in** | Finish and test both algorithms; generate warehouse layouts and load the selected Boston maps; complete the visualization; run the planned comparisons; draft the README, results, and presentation. If the core work is ahead of schedule, have an OpenStreetMap graph extract and parser ready as a stretch milestone. |
+| **November 19 check-in** | Parse and display `Boston_0_256`; have Dijkstra working and tested on small hand-made grids; outline the A* priority-queue and heuristic logic. |
+| **December 7 check-in** | Finish and test A* with Manhattan and Euclidean heuristics; add fixed-size footprint checks; load the selected Boston maps; complete the visualization and comparisons; draft the README, results, and presentation. |
 | **Final submission/presentation** | Polish the explanation and slides, verify that a classmate can run the project from the README, and give the demo. |
 
 | Work | Estimated time |
 |---|---:|
 | Learn the algorithms and examine the benchmark data | 2 hours |
-| Write the map parser and warehouse generator | 4 hours |
-| Implement Dijkstra and A* | 6 hours |
+| Load and validate the Boston maps | 3 hours |
+| Implement Dijkstra and A* with both heuristics | 7 hours |
+| Implement object footprints and movement checks | 5 hours |
 | Test correctness and edge cases | 4 hours |
-| Build the interactive visualization | 7 hours |
-| Design and run repeatable comparisons | 4 hours |
-| Write the README and results; prepare slides | 3 hours |
+| Build the visualization | 5 hours |
+| Run repeatable comparisons and analyze results | 2 hours |
+| Write the README and prepare slides | 2 hours |
 | **Total** | **30 hours** |
 
 ## Stretch Goals
 
-These are additional goals beyond the 30-hour core schedule above. I will prioritize the non-grid graph extension because it investigates a different representation of the environment.
+These are additional goals beyond the 30-hour core schedule.
 
-1. **Route finding on a real street-network graph (about 10–12 additional hours).** Export a small, fixed OpenStreetMap area using [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API/Language_Guide). Convert connected street or path nodes into a graph, using geographic segment lengths as edge weights. Run Dijkstra and A* between several vertex pairs, with straight-line distance as A*'s lower-bound heuristic. Show the network, explored vertices, and route; compare path cost and vertices explored. I will explain that grid and graph results describe different route spaces and cannot be compared as if they were identical maps.
-2. **Diagonal grid movement (about 4–5 additional hours).** Add eight-direction movement with diagonal cost `sqrt(2)` and an octile-distance heuristic. Then check route lengths against MovingAI's published scenario values and discuss how allowing diagonals changes the route and search effort.
-3. **Route closures and replanning (about 3–4 additional hours).** Block a few previously passable grid cells or graph edges, rerun A*, and show how the best route and explored region change. This is a new search after each closure, not an implementation of an incremental algorithm such as D* Lite.
+1. **Route finding on a non-grid street-network graph.** Export a small, fixed OpenStreetMap area using [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API/Language_Guide). Represent connected street or path nodes as vertices and geographic segment lengths as edge weights. Compare Dijkstra and A* on several vertex pairs, while explaining that this graph and the benchmark grid describe different route spaces.
+2. **Diagonal grid movement.** Add eight-direction movement with diagonal cost `sqrt(2)` and an octile-distance heuristic. Check route lengths against MovingAI's published scenario values. For larger footprints, also check the swept space so diagonal moves cannot cut through blocked corners.
+3. **Closures and replanning.** Block some previously passable grid cells, rerun the search, and show how the best route changes. This would be a new search after each closure, not an incremental algorithm such as D* Lite.

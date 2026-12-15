@@ -151,7 +151,7 @@ private class RouteViewer : JFrame("Boston route finder") {
                     currentResult = result
                     redraw()
                     status.text = if (result == null) "No route fits $footprint. Explored in %.1f ms.".format(milliseconds)
-                    else "$mode, $footprint: ${result.steps} steps, ${result.explored.size} explored, %.1f ms".format(milliseconds)
+                    else "$mode, $footprint: ${result.steps} steps, cost %.2f, ${result.explored.size} explored, %.1f ms".format(result.cost, milliseconds)
                 } catch (error: Exception) {
                     currentResult = null
                     redraw()

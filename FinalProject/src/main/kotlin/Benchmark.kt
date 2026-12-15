@@ -9,7 +9,7 @@ private data class Measurement(val mode: SearchMode, val result: SearchResult?, 
 fun runBenchmarks() {
     val config = loadRouteConfig(File("config/boston.csv"))
     val footprints = listOf(Footprint(1, 1), Footprint(3, 2), Footprint(6, 4))
-    val csv = mutableListOf("map,start_x,start_y,goal_x,goal_y,object,method,steps,explored,milliseconds,status")
+    val csv = mutableListOf("map,start_x,start_y,goal_x,goal_y,object,method,steps,cost,explored,milliseconds,status")
     for (name in bostonMapNames) {
         val map = loadBostonMap(name)
         val required = footprints.last()
@@ -35,13 +35,15 @@ fun runBenchmarks() {
                 val sorted = timings.getValue(mode).sorted()
                 Measurement(mode, outcomes[mode], (sorted[2] + sorted[3]) / 2)
             }
-            require(runs.map { it.result?.steps }.distinct().size == 1) {
-                "Methods disagree on $name $footprint"
+            val baseline = outcomes[SearchMode.DIJKSTRA]?.cost
+            val euclidean = outcomes[SearchMode.ASTAR_EUCLIDEAN]?.cost
+            require(baseline == euclidean || (baseline != null && euclidean != null && abs(baseline - euclidean) < 1e-8)) {
+                "Eight-direction methods disagree on $name $footprint"
             }
             for (run in runs) {
                 csv += listOf(
                     name, start.x, start.y, goal.x, goal.y, footprint,
-                    run.mode.name, run.result?.steps ?: "", run.result?.explored?.size ?: "",
+                    run.mode.name, run.result?.steps ?: "", run.result?.cost ?: "", run.result?.explored?.size ?: "",
                     "%.3f".format(Locale.US, run.milliseconds), if (run.result == null) "unreachable" else "found"
                 ).joinToString(",")
             }

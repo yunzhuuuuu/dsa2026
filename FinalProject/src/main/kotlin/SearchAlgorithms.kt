@@ -4,18 +4,23 @@ import java.util.PriorityQueue
 import kotlin.math.abs
 import kotlin.math.hypot
 
-data class SearchResult(val path: List<Point>, val explored: List<Point>) {
+private val diagonalCost = kotlin.math.sqrt(2.0)
+
+private fun moveCost(from: Point, to: Point) =
+    if (from.x != to.x && from.y != to.y) diagonalCost else 1.0
+
+data class SearchResult(val path: List<Point>, val explored: List<Point>, val cost: Double) {
     val steps: Int get() = path.size - 1
 }
 
 fun dijkstra(map: GridMap, start: Point, goal: Point): SearchResult? {
     require(map.isWalkable(start) && map.isWalkable(goal)) { "Start and goal must be walkable" }
-    data class Entry(val point: Point, val distance: Int)
+    data class Entry(val point: Point, val distance: Double)
     val to_visit = PriorityQueue(compareBy<Entry> { it.distance }.thenBy { it.point.y }.thenBy { it.point.x })
-    val distance = mutableMapOf(start to 0)
+    val distance = mutableMapOf(start to 0.0)
     val previous = mutableMapOf<Point, Point>()
     val visited = mutableListOf<Point>()
-    to_visit.add(Entry(start, 0))
+    to_visit.add(Entry(start, 0.0))
 
     while (to_visit.isNotEmpty()) {
         val current = to_visit.remove()
@@ -25,11 +30,11 @@ fun dijkstra(map: GridMap, start: Point, goal: Point): SearchResult? {
             val path = mutableListOf(goal)
             while (path.last() != start) path.add(previous.getValue(path.last()))
             path.reverse()
-            return SearchResult(path, visited)
+            return SearchResult(path, visited, current.distance)
         }
-        for (neighbor in map.neighbors(current.point)) {
-            val nextDistance = current.distance + 1
-            if (nextDistance < (distance[neighbor] ?: Int.MAX_VALUE)) {
+        for (neighbor in map.neighbors(current.point, diagonals = true)) {
+            val nextDistance = current.distance + moveCost(current.point, neighbor)
+            if (nextDistance < (distance[neighbor] ?: Double.POSITIVE_INFINITY)) {
                 distance[neighbor] = nextDistance
                 previous[neighbor] = current.point
                 to_visit.add(Entry(neighbor, nextDistance))
@@ -47,7 +52,7 @@ enum class SearchMode(val label: String) {
     override fun toString(): String = label
 }
 
-/** Four-direction shortest-path search for a fixed, axis-aligned footprint. */
+/** Minimum-cost search for a fixed, axis-aligned footprint. */
 fun findRoute(
     map: GridMap, start: Point, goal: Point,
     footprint: Footprint = Footprint(), mode: SearchMode = SearchMode.DIJKSTRA
@@ -55,7 +60,7 @@ fun findRoute(
     require(map.fits(start, footprint)) { "Object does not fit at start $start" }
     require(map.fits(goal, footprint)) { "Object does not fit at goal $goal" }
 
-    data class Entry(val point: Point, val distance: Int, val priority: Double)
+    data class Entry(val point: Point, val distance: Double, val priority: Double)
     fun heuristic(point: Point): Double {
         val dx = abs(point.x - goal.x)
         val dy = abs(point.y - goal.y)
@@ -72,14 +77,14 @@ fun findRoute(
             .thenBy { it.point.y }
             .thenBy { it.point.x }
     )
-    val distances = IntArray(map.width * map.height) { Int.MAX_VALUE }
+    val distances = DoubleArray(map.width * map.height) { Double.POSITIVE_INFINITY }
     val previous = IntArray(distances.size) { -1 }
     val settled = BooleanArray(distances.size)
     val explored = mutableListOf<Point>()
     fun index(point: Point): Int = point.y * map.width + point.x
     fun point(index: Int): Point = Point(index % map.width, index / map.width)
-    distances[index(start)] = 0
-    frontier.add(Entry(start, 0, heuristic(start)))
+    distances[index(start)] = 0.0
+    frontier.add(Entry(start, 0.0, heuristic(start)))
 
     while (frontier.isNotEmpty()) {
         val current = frontier.remove()
@@ -96,12 +101,12 @@ fun findRoute(
                 step = previous[step]
             }
             path.reverse()
-            return SearchResult(path, explored)
+            return SearchResult(path, explored, current.distance)
         }
 
-        for (neighbor in map.neighbors(current.point, footprint)) {
+        for (neighbor in map.neighbors(current.point, footprint, diagonals = mode != SearchMode.ASTAR_MANHATTAN)) {
             val neighborIndex = index(neighbor)
-            val nextDistance = current.distance + 1
+            val nextDistance = current.distance + moveCost(current.point, neighbor)
             if (!settled[neighborIndex] && nextDistance < distances[neighborIndex]) {
                 distances[neighborIndex] = nextDistance
                 previous[neighborIndex] = currentIndex

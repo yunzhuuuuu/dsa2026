@@ -9,6 +9,22 @@ import kotlin.test.assertTrue
 
 class SearchTest {
     @Test
+    fun diagonalCostAndCornerClearance() {
+        val start = Point(0, 0)
+        val goal = Point(1, 1)
+        val open = GridMap.fromRows(listOf("...", "...", "..."))
+        val diagonal = kotlin.math.sqrt(2.0)
+        assertEquals(diagonal, dijkstra(open, start, goal)!!.cost, 1e-10)
+        val footprint = Footprint(2, 2)
+        for (mode in SearchMode.entries) {
+            val cost = findRoute(open, start, goal, footprint, mode)!!.cost
+            assertEquals(if (mode == SearchMode.ASTAR_MANHATTAN) 2.0 else diagonal, cost, 1e-10)
+            val corner = GridMap.fromRows(listOf("..#", "...", "..."))
+            assertEquals(2.0, findRoute(corner, start, goal, footprint, mode)!!.cost, 1e-10)
+        }
+    }
+
+    @Test
     fun bothHeuristicsMatchDijkstraOnDetour() {
         val map = GridMap.fromRows(listOf(".....", ".###.", "....."))
         val start = Point(0, 1)
@@ -39,7 +55,7 @@ class SearchTest {
         val start = Point(3, 0)
         val goal = Point(6, 2)
         val results = SearchMode.entries.map { findRoute(map, start, goal, footprint, it)!! }
-        assertEquals(listOf(5, 5, 5), results.map { it.steps })
+        assertEquals(listOf(3, 5, 3), results.map { it.steps })
         assertTrue(results.all { result -> result.path.all { map.fits(it, footprint) } })
     }
 

@@ -34,7 +34,7 @@ private fun runDemo() {
         imageFile.parentFile.mkdirs()
         ImageIO.write(renderMap(map, result, start, goal, footprint), "png", imageFile)
         println("$mode $footprint: steps=${result?.steps ?: "unreachable"}, " +
-            "explored=${result?.explored?.size ?: "n/a"}, image=${imageFile.absolutePath}")
+            "cost=${result?.cost ?: "n/a"}, explored=${result?.explored?.size ?: "n/a"}, image=${imageFile.absolutePath}")
     }
     println("Use --gui to change map, method, object size, and endpoints; use --benchmark for comparisons.")
 }

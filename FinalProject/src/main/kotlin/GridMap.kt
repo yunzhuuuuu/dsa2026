@@ -28,15 +28,26 @@ class GridMap private constructor(private val rows: List<String>) {
 
     fun walkableCount(): Int = rows.sumOf { row -> row.count { it == '.' } }
 
-    fun neighbors(point: Point): List<Point> = listOf(
-        Point(point.x, point.y - 1), Point(point.x + 1, point.y),
-        Point(point.x, point.y + 1), Point(point.x - 1, point.y)
-    ).filter(::isWalkable)
-
-    fun neighbors(point: Point, footprint: Footprint): List<Point> = listOf(
-        Point(point.x, point.y - 1), Point(point.x + 1, point.y),
-        Point(point.x, point.y + 1), Point(point.x - 1, point.y)
-    ).filter { fits(it, footprint) }
+    fun neighbors(point: Point, footprint: Footprint = Footprint(), diagonals: Boolean = false): List<Point> {
+        val north = Point(point.x, point.y - 1)
+        val east = Point(point.x + 1, point.y)
+        val south = Point(point.x, point.y + 1)
+        val west = Point(point.x - 1, point.y)
+        val cardinal = listOf(north, east, south, west).filter { fits(it, footprint) }
+        if (!diagonals) return cardinal
+        return buildList {
+            addAll(cardinal)
+            for (horizontal in listOf(west, east)) {
+                for (vertical in listOf(north, south)) {
+                    val destination = Point(horizontal.x, vertical.y)
+                    // Both side placements must clear the swept rectangle.
+                    if (horizontal in cardinal && vertical in cardinal && fits(destination, footprint)) {
+                        add(destination)
+                    }
+                }
+            }
+        }
+    }
 
     fun asText(path: List<Point> = emptyList(), start: Point? = null, goal: Point? = null): String {
         val route = path.toHashSet()

@@ -28,8 +28,8 @@ def chart(filename, title, field, series, names, units):
         d.text((x,y), s, fill="#222222", font=font(size), anchor=anchor)
     text(45,20,title,32)
     for i,name in enumerate(names):
-        x=50+225*i
-        d.line((x,93,x+35,93), fill=colors[i],width=4)
+        x=50+300*i
+        d.line((x,93,x+35,93), fill=colors[methods.index(series[i])],width=4)
         text(x+43,80,name)
     for panel,m in enumerate(maps):
         left=85+panel*420
@@ -57,8 +57,8 @@ def chart(filename, title, field, series, names, units):
                     last=None
                     continue
                 x=left+25+(w-50)*j/2;y=top+h-h*v/ymax
-                if last: d.line((*last,x,y),fill=colors[i],width=3)
-                d.ellipse((x-5,y-5,x+5,y+5),fill=colors[i])
+                if last: d.line((*last,x,y),fill=colors[methods.index(series[i])],width=3)
+                d.ellipse((x-5,y-5,x+5,y+5),fill=colors[methods.index(series[i])])
                 last=(x,y)
     text(48,420,units,18)
     image.save(out/filename)
@@ -71,6 +71,6 @@ for field,title,filename in [
           ["Dijkstra","A* Euclidean","A* Manhattan"],
           ("Explored anchor positions" if field=="explored" else "Milliseconds per search, median of six timed runs")
           + "   ·   Object width × height   ·   Each panel has its own vertical scale")
-chart("length-by-size.png","Shortest route length as the object grows","steps",
-      [methods[0]],["Shortest route"],
-      "Distance in grid steps   ·   All three methods agreed   ·   Each panel has its own vertical scale")
+chart("length-by-size.png","Minimum route cost as the object grows","cost",
+      [methods[0], methods[2]],["8-way (Dijkstra / Euclidean)","4-way (Manhattan)"],
+      "Cardinal move = 1   ·   Diagonal move = √2   ·   Each panel has its own vertical scale")

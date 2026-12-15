@@ -1,18 +1,45 @@
 # Boston route finding
 
-This project compares Dijkstra with A* using Manhattan and Euclidean distance on three MovingAI Boston grids. It also checks whether a fixed-size rectangular object fits through each part of a route. Dijkstra and Euclidean A* can move in eight directions. A horizontal or vertical move costs 1, and a diagonal move costs √2. Manhattan A* uses the four horizontal and vertical moves. The **upper-left cell** anchors the footprint. A diagonal move requires enough space at the destination and at both adjacent side placements to clear the corner. Objects do not rotate.
+I built a Kotlin route finder to answer two questions. How much of a city grid can A* skip while still finding a minimum-cost route? How does the route change when a rectangular object has to fit through every gap?
+
+I used three 256×256 Boston maps from MovingAI, built a viewer to show the search, and ran 27 comparisons across three maps, three object sizes and three search methods. On one map, Euclidean A* explored about 82% fewer positions than Dijkstra for the same route cost. You can reproduce that result below.
 
 ## Quick start
 
-In IntelliJ, run `org.example.MainKt` with `FinalProject` as the working directory. Choose a program argument:
+Open [pom.xml](pom.xml) as a Maven project in IntelliJ, let it load the dependencies, and run [Main.kt](src/main/kotlin/Main.kt) with `FinalProject` as the working directory. I tested with JDK 25. Set **Program arguments** to one of the following options.
 
 | Argument | What it runs |
 | --- | --- |
-| `--gui` | Open the viewer, choose a map, algorithm and object size, then click **Find route**. |
-| *(none)* | Run the demo with the endpoints in [config/boston.csv](config/boston.csv) and save route images to `output/`. |
-| `--benchmark` | Measure all three methods and sizes on each map. Run `python scripts/plot_benchmark.py` with Pillow installed to refresh the charts. |
+| `--gui` | Open the interactive viewer. |
+| *(none)* | Run the demo on Boston_0_256 and save images to `output/`. The default goal has too little room for 6×4, so the demo skips that case. |
+| `--benchmark` | Regenerate [benchmark.csv](results/benchmark.csv). To redraw the figures, run `python scripts/plot_benchmark.py` with Pillow installed. |
 
-Blue shows explored positions, yellow shows the area swept by the object, and green and red mark the start and goal. Compare the saved [1×1 example](results/boston-astar-manhattan.png) and [3×2 example](results/boston-astar-manhattan-3x2.png).
+## Try it yourself
+
+1. Open the viewer with `--gui`. Select `Boston_2_256`, object size `6x4`, start `(20, 25)` and goal `(225, 220)`. Coordinates count columns and rows from zero at the top left.
+2. Choose **Dijkstra** and click **Find route**. Record the cost and explored count. Click **Save PNG** if you want to compare images side by side.
+3. Switch to **A* Euclidean** and click **Find route** again. Look at how much of the blue area disappears. Which number stayed the same?
+4. Try **A* Manhattan**. Look for the horizontal and vertical turns in the yellow route. Why might it explore fewer positions yet return a more expensive route?
+
+Blue marks explored positions. Yellow covers the area swept by the object. Green and red show its starting and ending footprints. Dark gray cells are blocked.
+
+| Method | Allowed directions | Moves | Cost | Positions explored |
+| --- | ---: | ---: | ---: | ---: |
+| Dijkstra | 8 | 221 | 295.14 | 38,460 |
+| A* Euclidean | 8 | 221 | 295.14 | 7,044 |
+| A* Manhattan | 4 | 400 | 400.00 | 2,867 |
+
+Dijkstra and Euclidean A* can take the same shortcuts. A diagonal costs √2, so it saves about 0.59 compared with two straight moves. Manhattan A* can only move horizontally or vertically. Its higher cost reflects that restriction. To isolate the effect of the heuristic, compare the first two rows.
+
+## Where to find the work
+
+| Files | What to look for |
+| --- | --- |
+| [Proposal](Proposal.md) and [map data](data/) | Project goals, scope and the three original Boston grids. |
+| [GridMap.kt](src/main/kotlin/GridMap.kt) and [SearchAlgorithms.kt](src/main/kotlin/SearchAlgorithms.kt) | Follow `neighbors()` to see which moves fit, then `findRoute()` to see how the queue selects the next position. |
+| [RouteViewer.kt](src/main/kotlin/RouteViewer.kt), [MapRenderer.kt](src/main/kotlin/MapRenderer.kt) and [boston.csv](config/boston.csv) | Interactive controls, drawing code and editable endpoints. Compare saved [1×1](results/boston-astar-manhattan.png) and [3×2](results/boston-astar-manhattan-3x2.png) routes. |
+| [Benchmark.kt](src/main/kotlin/Benchmark.kt), [plot_benchmark.py](scripts/plot_benchmark.py) and [results](results/) | Experiment setup, chart generation, raw measurements and figures. |
+| [Kotlin tests](src/test/kotlin/) | Run `mvn test` from `FinalProject`. Start with `diagonalCostAndCornerClearance` in [SearchTest.kt](src/test/kotlin/SearchTest.kt) to see how a blocked corner changes a route. |
 
 ## Benchmark results
 
@@ -28,13 +55,13 @@ On Boston_0_256 the minimum eight-direction cost rises from 329.24 for 1×1 to 3
 
 ![Explored positions by algorithm on each map](results/explored-by-size.png)
 
-On Boston_2_256 with a 6×4 object, Dijkstra explores 38,460 positions and Euclidean A* explores 7,044. Both find a route costing 295.14. They have the same legal moves, so this comparison shows the effect of the heuristic. Manhattan A* explores 2,867 positions on its four-direction grid and finds a route costing 400. Its comparison with Euclidean A* changes both the heuristic and the available moves.
+The savings depend on the map. For a 6×4 object on Boston_0_256, Euclidean A* explores 8,555 positions compared with 19,758 for Dijkstra, a reduction of about 57%. On Boston_2_256 the reduction reaches 82%.
 
 ### How that translates into time
 
 ![Median search time by algorithm on each map](results/runtime-by-size.png)
 
-For the same 6×4 search on Boston_2_256, Dijkstra takes 82.7 ms and Euclidean A* takes 21.2 ms in this run. Both times include checking the footprint for each candidate move. The times for Boston_1_256 at 6×4 measure how long each method takes to exhaust the search.
+For the 6×4 search on Boston_2_256, Dijkstra takes 82.7 ms and Euclidean A* takes 21.2 ms in this run. Both times include checking the footprint for each candidate move. On Boston_1_256, the 6×4 object fits at both endpoints but cannot get through. The runtime chart includes the time spent exhausting the search. The other charts leave those points blank.
 
 ### Reproducing the experiment
 
@@ -42,11 +69,13 @@ For the configured route on each map, the program chooses the nearest endpoint p
 
 The benchmark uses three endpoint pairs, three sizes and three methods. For valid endpoints, each method gets two warmups and six timed runs with rotating method order. Times are medians and exclude map loading and drawing. The effort and timing figures show the configured routes; all measurements, exact coordinates and statuses are in [the CSV](results/benchmark.csv). An unsuccessful search still has a runtime, but the search API does not return its explored count.
 
-## Algorithm and limits
+## How the search works
 
-`GridMap.kt` parses MovingAI `.map` files into passable/blocked cells. `SearchAlgorithms.kt` uses one priority-queue search: Dijkstra assigns every cell a zero heuristic; Manhattan A* uses `|dx| + |dy|`; Euclidean A* uses `sqrt(dx² + dy²)`. Each A* estimate is a lower bound for its movement rules. The original single-cell `dijkstra()` function remains as an independent baseline; a test checks it against `SearchAlgorithms.kt`'s Dijkstra mode. Other tests cover a passage that fits a single cell but not a 3x2 object.
+The priority queue selects the position with the lowest `f = g + h`. Here `g` is the cheapest known cost from the start and `h` estimates the remaining cost. When a cheaper path to a position turns up, the search records its new cost and predecessor. Once the goal comes off the queue, following those predecessors backward reconstructs the route.
 
-The current viewer is a grid model, not real walking or driving directions. It does not model sidewalks, one-way streets, traffic rules, object rotation, or real travel time. A yellow route covers every cell occupied by the object along the path, while the start and goal rectangles show its full size.
+Dijkstra sets `h = 0`. Euclidean A* uses the straight-line distance `sqrt(dx² + dy²)`. Manhattan A* uses `|dx| + |dy|`. Each estimate is a lower bound under its own movement rules. For example, a goal one column and one row away takes two straight moves on a four-direction grid. With diagonal movement it can cost just √2, so the Manhattan estimate of 2 would overestimate that cost.
+
+Each position represents the upper-left cell of a fixed rectangle. A 3×2 move needs all six destination cells to be clear. For a diagonal, the rectangle must also fit at both adjacent side positions so it cannot clip a blocked corner. Objects keep their orientation. The maps model grid clearance and omit traffic rules, sidewalk access and travel times.
 
 ## Data source and attribution
 
